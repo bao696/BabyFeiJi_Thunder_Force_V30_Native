@@ -1,0 +1,25 @@
+workflows:
+  android-debug:
+    name: BFJ V30 Native Debug APK
+    environment: { java: 17 }
+    scripts:
+      - name: Build native debug APK
+        script: chmod +x build.sh && ./build.sh clean assembleDebug
+    artifacts:
+      - app/build/outputs/apk/debug/*.apk
+
+  android-release:
+    name: BFJ V30 Play Store AAB
+    environment:
+      java: 17
+      groups: [keystore_credentials]
+    scripts:
+      - name: Decode keystore
+        script: |
+          echo "$CM_KEYSTORE" | base64 --decode > "$CM_BUILD_DIR/bfj-release.keystore"
+          echo "CM_KEYSTORE_PATH=$CM_BUILD_DIR/bfj-release.keystore" >> "$CM_ENV"
+      - name: Build signed release
+        script: chmod +x build.sh && ./build.sh clean assembleRelease bundleRelease
+    artifacts:
+      - app/build/outputs/apk/release/*.apk
+      - app/build/outputs/bundle/release/*.aab
